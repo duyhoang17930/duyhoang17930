@@ -17,12 +17,12 @@
 
 <p align="center">
   <img src="assets/farm/quests.svg" width="100%" alt="Quest board: featured projects" />
-  <a href="https://github.com/duyhoang17930/SafeGate"><img src="assets/farm/quest-1.svg" width="49%" alt="SafeGate: helmet, vest and face checks on a Raspberry Pi" /></a>
-  <a href="https://github.com/duyhoang17930/farmfx"><img src="assets/farm/quest-2.svg" width="49%" alt="farmfx: 1400+ pixel art assets written as code" /></a>
-  <a href="https://github.com/duyhoang17930/Medicine-Dispenser"><img src="assets/farm/quest-3.svg" width="49%" alt="Medicine Dispenser: a smart pill box with React, Node and ESP32" /></a>
-  <a href="https://github.com/duyhoang17930/Portfolio"><img src="assets/farm/quest-4.svg" width="49%" alt="Portfolio: React and Vite, with a fullstack version" /></a>
-  <a href="https://github.com/duyhoang17930/Named-Entity-Recognition"><img src="assets/farm/quest-5.svg" width="49%" alt="Named Entity Recognition" /></a>
-  <a href="https://github.com/duyhoang17930/PBL2-football-field-management"><img src="assets/farm/quest-6.svg" width="49%" alt="Football field management in C++ and SFML" /></a>
+  <a href="https://github.com/duyhoang17930/CineVerse"><img src="assets/farm/quest-1.svg" width="49%" alt="CineVerse: a cinema booking site with an admin console, React and Express microservices" /></a>
+  <a href="https://github.com/duyhoang17930/document_app"><img src="assets/farm/quest-2.svg" width="49%" alt="Document App: an offline Flutter app to read, edit, sign and scan DOCX, XLSX, PPTX and PDF" /></a>
+  <a href="https://github.com/duyhoang17930/XRecorder"><img src="assets/farm/quest-3.svg" width="49%" alt="XRecorder: an Android screen recorder and video editor in Flutter, with offline AI subtitles" /></a>
+  <a href="https://github.com/duyhoang17930/SafeGate"><img src="assets/farm/quest-4.svg" width="49%" alt="SafeGate: helmet, vest and face checks on a Raspberry Pi" /></a>
+  <a href="https://github.com/duyhoang17930/farmfx"><img src="assets/farm/quest-5.svg" width="49%" alt="farmfx: 1400+ pixel art assets written as code" /></a>
+  <a href="https://github.com/duyhoang17930/Medicine-Dispenser"><img src="assets/farm/quest-6.svg" width="49%" alt="Medicine Dispenser: a smart pill box with React, Node and ESP32" /></a>
 </p>
 
 <p align="center">

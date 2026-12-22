@@ -33,12 +33,12 @@ export const INVENTORY = [
 
 // Quest cards, two a row. `building` must be a farmfx asset.
 export const QUESTS = [
+  { repo: 'CineVerse', building: 'buildings/merchant-house', text: 'BOOK SEATS, SNACKS AND TICKETS. EXPRESS MICROSERVICES, ONE DB EACH.' },
+  { repo: 'document_app', title: 'Document App', building: 'buildings/library', text: 'READ, EDIT, SIGN AND SCAN OFFICE FILES AND PDFS. FULLY OFFLINE.' },
+  { repo: 'XRecorder', building: 'buildings/laboratory', text: 'ANDROID SCREEN RECORDER AND VIDEO EDITOR WITH OFFLINE AI SUBTITLES.' },
   { repo: 'SafeGate', building: 'buildings/blacksmith', text: 'GUARD THE GATE: HELMET, VEST AND FACE CHECKS ON A RASPBERRY PI.' },
   { repo: 'farmfx', building: 'buildings/barn', text: '1400+ PIXEL ART ASSETS WRITTEN AS CODE. THIS PAGE IS BUILT WITH IT.' },
   { repo: 'Medicine-Dispenser', building: 'buildings/potion-shop', text: 'A SMART PILL BOX: REACT, NODE AND AN ESP32 OVER MQTT.' },
-  { repo: 'Portfolio', building: 'buildings/farmhouse-deluxe', text: 'THE HOUSE ON THE HILL. REACT AND VITE, WITH A FULLSTACK WING.' },
-  { repo: 'Named-Entity-Recognition', title: 'NER', building: 'buildings/library', text: 'TEACH A MODEL TO SPOT THE NAMES HIDDEN IN A TEXT.' },
-  { repo: 'PBL2-football-field-management', title: 'Football fields', building: 'buildings/stable', text: 'RENT, BOOK AND BILL SPORTS COURTS. C++ AND SFML.' },
 ];
 
 export const BUTTONS = [
