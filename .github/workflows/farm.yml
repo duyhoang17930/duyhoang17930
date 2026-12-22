@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - run: node scripts/farm/build.mjs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.FARM_TOKEN || secrets.GITHUB_TOKEN }} # FARM_TOKEN also counts private pull requests
           PROFILE_USER: ${{ github.repository_owner }}
       - name: Commit new harvest
         run: |
