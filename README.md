@@ -22,7 +22,7 @@
   <a href="https://github.com/duyhoang17930/XRecorder"><img src="assets/farm/quest-3.svg" width="49%" alt="XRecorder: an Android screen recorder and video editor in Flutter, with offline AI subtitles" /></a>
   <a href="https://github.com/duyhoang17930/SafeGate"><img src="assets/farm/quest-4.svg" width="49%" alt="SafeGate: helmet, vest and face checks on a Raspberry Pi" /></a>
   <a href="https://github.com/duyhoang17930/farmfx"><img src="assets/farm/quest-5.svg" width="49%" alt="farmfx: 1400+ pixel art assets written as code" /></a>
-  <a href="https://github.com/duyhoang17930/Medicine-Dispenser"><img src="assets/farm/quest-6.svg" width="49%" alt="Medicine Dispenser: a smart pill box with React, Node and ESP32" /></a>
+  <a href="https://github.com/duyhoang17930/Named-Entity-Recognition"><img src="assets/farm/quest-6.svg" width="49%" alt="Named Entity Recognition: teach a model to spot the names hidden in a text" /></a>
 </p>
 
 <p align="center">

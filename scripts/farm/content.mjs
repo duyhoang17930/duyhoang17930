@@ -38,7 +38,7 @@ export const QUESTS = [
   { repo: 'XRecorder', building: 'buildings/laboratory', text: 'ANDROID SCREEN RECORDER AND VIDEO EDITOR WITH OFFLINE AI SUBTITLES.' },
   { repo: 'SafeGate', building: 'buildings/blacksmith', text: 'GUARD THE GATE: HELMET, VEST AND FACE CHECKS ON A RASPBERRY PI.' },
   { repo: 'farmfx', building: 'buildings/barn', text: '1400+ PIXEL ART ASSETS WRITTEN AS CODE. THIS PAGE IS BUILT WITH IT.' },
-  { repo: 'Medicine-Dispenser', building: 'buildings/potion-shop', text: 'A SMART PILL BOX: REACT, NODE AND AN ESP32 OVER MQTT.' },
+  { repo: 'Named-Entity-Recognition', title: 'NER', building: 'buildings/temple', text: 'TEACH A MODEL TO SPOT THE NAMES HIDDEN IN A TEXT.' },
 ];
 
 export const BUTTONS = [
