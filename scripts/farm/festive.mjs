@@ -297,7 +297,8 @@ export function hat() {
 function drift(p, x, y, w) {
   for (let i = 0; i < w; i++) {
     const edge = Math.min(i, w - 1 - i), up = Math.min(edge, 1 + Math.round(1.1 + 1.3 * core.noise2((x + i) / 9, y, 5))), down = 1 + Math.round(1 + core.noise2((x + i) / 5, y, 8));
-    p.rect(x + i, y - up, 1, up + down, hex('#fafdff')); p.rect(x + i, y + down, 1, 1, hex('#b5cfe0'));
+    p.rect(x + i, y - up, 1, up + down, hex('#fafdff')); p.rect(x + i, y - up, 1, 1, hex('#8fb2cb')); // a rim, so snow still shows on GitHub's white theme
+    p.rect(x + i, y + down, 1, 1, hex('#b5cfe0'));
     if (i % 23 === 11 && edge > 6) { const len = 2 + Math.floor(rand(x + i, y, 71) * 4); p.rect(x + i, y + down + 1, 1, len, hex('#dcedf7')); }
   }
 }
