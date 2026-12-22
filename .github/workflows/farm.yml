@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: duyhoang17930/farmfx
-          ref: eaf1966c1693988901406b364592efe58e680b62
+          ref: main
           path: .farmfx
       - uses: actions/setup-node@v4
         with:
