@@ -1,5 +1,7 @@
 // One day on the farm, 30 s: sow, water, watch it grow, harvest, level up, walk home, sleep, sunrise.
 import { Canvas, Svg, C, core, use, width } from './kit.mjs';
+import { event, grass, greeting, look, season, snowy } from './season.mjs';
+import { falling, glows, hat, lay, litter, lively, nightSky, repaint, snowcap, spotlight, vietnamese, vietnameseWidth, yard } from './festive.mjs';
 
 const { hex, mix, noise2, rand, clamp } = core;
 const W = 420, H = 210, HORIZON = 106, LOOP = 30;
@@ -32,19 +34,19 @@ function land() {
       p.rect(x, y, 1, 2, hex(top));
     }
   };
-  ridge(96, 26, 62, 4, '#86b7ad', '#74a7a2');
-  ridge(106, 20, 40, 9, '#7db684', '#68a274');
+  ridge(96, 26, 62, 4, ...look.far);
+  ridge(106, 20, 40, 9, ...look.near);
   for (let ty = 0; ty * 16 + HORIZON < H + 16; ty++) for (let tx = 0; tx <= W / 16; tx++) {
-    c.stamp('tiles/grass', tx * 16 + 8, HORIZON + ty * 16 + 12, { tileX: tx, tileY: ty, season: 'summer' });
+    c.stamp('tiles/grass', tx * 16 + 8, HORIZON + ty * 16 + 12, { tileX: tx, tileY: ty, ...grass });
   }
   // a line of trees softens where the hills meet the grass
   for (let i = 0; i < 26; i++) {
     const x = i * 17 + 4 * rand(i, 3), r = 5 + 3 * rand(i, 1);
-    c.p.circle(x, HORIZON - 1, r + 1, hex('#2f5a45'));
-    c.p.circle(x, HORIZON - 1, r, hex('#3f7350'));
-    c.p.circle(x - 1, HORIZON - 3, r - 2.5, hex('#558c58'));
+    c.p.circle(x, HORIZON - 1, r + 1, hex(look.bush[0]));
+    c.p.circle(x, HORIZON - 1, r, hex(look.bush[1]));
+    c.p.circle(x - 1, HORIZON - 3, r - 2.5, hex(look.bush[2]));
   }
-  c.p.rect(0, HORIZON + 3, W, 1, hex('#2f5a45'), 0.5);
+  c.p.rect(0, HORIZON + 3, W, 1, hex(look.bush[0]), 0.5);
   // dirt road from the front door along the plots
   const road = new Set();
   for (let x = 1; x <= 26; x++) road.add(`${x},11`);
@@ -54,13 +56,26 @@ function land() {
     const edges = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].filter(([, dx, dy]) => road.has(`${tx + dx},${ty + dy}`) || tx + dx > 26).map(([e]) => e).join('');
     c.stamp('tiles/dirt-path', tx * 16 + 8, ty * 16 + 4, { edges, tileX: tx, tileY: ty });
   }
-  for (const [tree, x, y] of [['pine', 12, 128], ['oak', 118, 130], ['fruit-tree', 150, 134], ['pine', 246, 126], ['oak', 270, 131], ['birch', 404, 138]]) c.stamp(`trees/${tree}`, x, y);
-  for (let x = 176; x <= 224; x += 16) c.stamp('tiles/fence', x, 136, { gate: false });
-  c.stamp('buildings/barn', 354, 146);
-  c.stamp('buildings/farmhouse', 62, 146);
-  c.stamp('objects/hay-bale', 392, 156).stamp('objects/barrel', 106, 150).stamp('objects/mailbox', 26, 160);
-  c.stamp('objects/shipping-bin', 110, 164).stamp('objects/street-lamp', 134, 158, { active: false });
-  for (const [x, y] of [[132, 146], [230, 148], [292, 144], [18, 202], [170, 204], [262, 203], [128, 200]]) c.stamp('tiles/wildflowers', x, y);
+  litter(p, W, HORIZON + 8, H);
+  // everything standing on the land; in winter snow settles on top of it
+  const put = (draw, paint) => { const t = new Canvas(W, H); draw(t); paint?.(t); lay(c, snowy ? snowcap(t) : t); };
+  for (const [tree, x, y] of [['pine', 12, 128], ['oak', 118, 130], ['fruit-tree', 150, 134], ['pine', 246, 126], ['oak', 270, 131], ['birch', 404, 138]]) {
+    if (tree === 'pine') put((t) => t.stamp(`trees/${tree}`, x, y));
+    else if (tree === 'fruit-tree') {
+      // cherry blossom in spring and at Tet, apricot blossom's yellow next to it
+      const bare = { winter: look.oak, autumn: ['#7a2b2b', '#b83f38', '#dd6a48', '#f2a06a'] }[season];
+      put((t) => t.stamp('trees/fruit-tree', x, y), bare && ((t) => repaint(t, bare, ([r, g, b]) => b > g)));
+    } else {
+      const ramp = event === 'tet' && tree === 'oak' ? ['#8a5a1c', '#d39a26', '#f5c93c', '#fff08a'] : look[tree];
+      put((t) => t.stamp(`trees/${tree}`, x, y), ramp && ((t) => repaint(t, ramp, ([r, g, b]) => g > r && g > b)));
+    }
+  }
+  if (!event || event === 'newyear') put((t) => { for (let x = 176; x <= 224; x += 16) t.stamp('tiles/fence', x, 136, { gate: false }); });
+  put((t) => t.stamp('buildings/barn', 354, 146));
+  put((t) => t.stamp('buildings/farmhouse', 62, 146));
+  for (const [id, x, y] of [['hay-bale', 392, 156], ['barrel', 106, 150], ['mailbox', 26, 160], ['shipping-bin', 110, 164], ['street-lamp', 134, 158]]) put((t) => t.stamp(`objects/${id}`, x, y, { active: false }));
+  if (look.flowers) for (const [x, y] of [[132, 146], [230, 148], [292, 144], [18, 202], [170, 204], [262, 203], [128, 200]]) c.stamp('tiles/wildflowers', x, y);
+  yard(c);
   return c;
 }
 
@@ -70,7 +85,7 @@ export async function banner() {
     'animals/cow', 'animals/chicken', 'animals/cat', 'animals/dog', 'animals/butterfly', 'animals/duck', 'tools/scarecrow', 'emotes/sleeping', 'emotes/music-note', 'emotes/love',
     'player/walk', 'player/idle', 'player/sowing', 'player/watering', 'player/harvesting', 'player/level-up', 'player/celebration',
     ...CROPS.map((c) => `crops/${c}`), ...PRODUCE.map((c) => `items/produce/${c}`));
-  const s = new Svg(W, H, 'Nguyễn Duy Hoàng, software engineer. A pixel farmer sows, waters and harvests a row of crops from sunrise to night.', LOOP);
+  const s = new Svg(W, H, 'Nguyễn Duy Hoàng, software engineer. A pixel farmer sows, waters and harvests a row of crops from sunrise to night.' + ` It is ${season}${greeting ? `: ${greeting}` : ''}.`, LOOP);
   const phase = (day, dusk, night) => [[0, day], [DUSK - 1.5, day], [DUSK + 0.6, dusk], [NIGHT, night], [DAWN, night], [DAWN + 1.2, dusk], [LOOP, day]].map(([t, v]) => [t, `opacity:${v}`]);
 
   // ------------------------------------------------ sky
@@ -102,7 +117,7 @@ export async function banner() {
   const sunT = s.track([...arc(0, 21, 0.14, 1.02), [21.1, 'transform:translate(-30px,120px)'], [DAWN - 0.5, 'transform:translate(-20px,112px)'], ...arc(DAWN, LOOP, 0, 0.14)]);
   const moonT = s.track([[0, 'transform:translate(60px,130px)'], [NIGHT - 1.5, 'transform:translate(60px,130px)'], ...arc(NIGHT - 1.4, DAWN + 1, 0.12, 0.96), [DAWN + 1.1, 'transform:translate(60px,130px)'], [LOOP, 'transform:translate(60px,130px)']]);
   s.add(`<g class="${sunT}" transform="translate(300 14)">${s.img(orb(11, '#f6b54a', '#ffe28a', '#ffe9a0'))}</g>`);
-  s.add(`<g class="${moonT}" transform="translate(60 130)">${s.img(orb(10, '#c9c6d8', '#f4efd8', '#bcc8ff', (p) => { p.circle(18, 19, 2, hex('#d5d0cc')); p.circle(25, 24, 2.5, hex('#d5d0cc')); p.circle(20, 27, 1, hex('#d5d0cc')); }))}</g>`);
+  s.add(`<g class="${moonT}" transform="translate(60 130)">${s.img(orb(event === 'midautumn' ? 15 : 10, '#c9c6d8', '#f4efd8', '#bcc8ff', (p) => { p.circle(18, 19, 2, hex('#d5d0cc')); p.circle(25, 24, 2.5, hex('#d5d0cc')); p.circle(20, 27, 1, hex('#d5d0cc')); }))}</g>`);
 
   const cloud = (seed, w) => {
     const c = new Canvas(w, 20), p = c.p, puffs = Array.from({ length: 5 }, (_, i) => [7 + ((w - 14) * i) / 4, 13 - 4 * Math.sin((i / 4) * Math.PI) - 2 * rand(seed, i), 4 + 3 * Math.sin((i / 4) * Math.PI)]);
@@ -119,13 +134,15 @@ export async function banner() {
   const fly = s.track([[0, `transform:translateX(${W}px)`], [2, `transform:translateX(${W}px)`], [15, 'transform:translateX(-60px)'], [LOOP, 'transform:translateX(-60px)']]);
   s.add(`<g class="${fly}" transform="translate(-60)">${[[0, 78], [11, 73], [22, 80]].map(([x, y]) => `<g transform="translate(${x} ${y})">${birds}</g>`).join('')}</g>`);
 
+  s.add(nightSky(s, W, NIGHT, DAWN));
+
   // ------------------------------------------------ land, then everything alive on it
   const ground = land();
   s.add(s.img(ground));
   s.add(s.sprite('tools/scarecrow', 332, 166, { fps: 4 }));
   s.add(s.sprite('animals/cow', 384, 168, { opts: { facing: 'left', anim: 'graze' }, fps: 6 }));
   s.add(s.sprite('animals/chicken', 92, 164, { fps: 8 }));
-  s.add(s.sprite('animals/butterfly', 236, 150, { fps: 8 }));
+  if (look.flowers) s.add(s.sprite('animals/butterfly', 236, 150, { fps: 8 }));
   for (const [i, crop] of CROPS.entries()) {
     const x = plotX(i), sheet = s.sheet(`crops/${crop}`, {}, { frames: [{ stage: 0 }, { stage: 1 }, { stage: 2 }, { stage: 3 }, { stage: 4 }] });
     const wet = 6.6 + (5 - i) * 0.85 + 0.6, cut = 15 + i * 0.7 + 0.45;
@@ -198,17 +215,21 @@ export async function banner() {
   lights.stamp('objects/street-lamp', 134, 158, {}, 0.5);
   lights.p.circle(134, 134, 20, hex('#ffe08a'), 0.12);
   lights.p.circle(134, 134, 12, hex('#ffe08a'), 0.16);
+  glows(lights);
   const lightT = s.track([[0, 0], [DUSK + 0.6, 0], [DUSK + 0.7, 1], [DAWN + 0.6, 1], [DAWN + 0.7, 0], [LOOP, 0]].map(([t, v]) => [t, `opacity:${v}`]));
   let flies = '';
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < (snowy ? 0 : 22); i++) {
     const x = 20 + Math.floor(rand(i, 11) * 380), y = 128 + Math.floor(rand(i, 12) * 74);
     flies += `<g class="fl" style="animation-delay:-${(rand(i, 13) * 4).toFixed(1)}s"><path fill="#d9f27a" opacity=".3" d="M${x - 1} ${y - 1}h3v3h-3z"/><path fill="#f6ffb0" d="M${x} ${y}h1v1h-1z"/></g>`;
   }
   s.css.push('@keyframes fl{0%{transform:none;opacity:0}25%{opacity:1}50%{transform:translate(6px,-5px);opacity:.1}75%{opacity:1}100%{transform:translate(-3px,-9px);opacity:0}}.fl{animation:fl 4s linear infinite}');
   s.add(`<g class="${lightT}" opacity="0">${s.img(lights)}${flies}</g>`);
+  const spot = spotlight();
+  if (spot) s.add(`<g class="${s.during(23.3, DAWN + 0.6)}" opacity="0">${s.img(spot)}</g>`);
+  s.add(lively(s));
   s.add(`<g class="${s.during(24.2, 28.6)}" opacity="0">${s.sprite('emotes/sleeping', 66, 112, { fps: 6 })}</g>`);
 
-  s.add(levelUp);
+  s.add(levelUp, falling(s, W, H));
 
   // ------------------------------------------------ title: each letter hops in turn
   const name = [...'NGUYỄN DUY HOÀNG'], K = 3;
@@ -222,7 +243,8 @@ export async function banner() {
       c.text(ch, 3, y, C.ink, { scale: K, outline: C.ink });
       c.text(ch, 3, y + 1, C.amber, { scale: K });
       c.p.text(ch, 3, y, (gx, gy) => (gy < 2 ? hex('#fff6d8') : gy < 4 ? hex('#ffe08a') : hex('#f6b54a')), { font: 'big', scale: K });
-      art += `<g class="hop" style="animation-delay:${(i * 0.09).toFixed(2)}s">${s.img(c, x - 3, 8)}</g>`;
+      const top = event === 'christmas' && i === 0 ? s.img(hat(), x - 4, 15) : '';
+      art += `<g class="hop" style="animation-delay:${(i * 0.09).toFixed(2)}s">${s.img(c, x - 3, 8)}${top}</g>`;
     }
     x += (ch === ' ' ? 3 : width(ch)) * K + K;
   });
@@ -234,6 +256,14 @@ export async function banner() {
   rp.rect(8, 2, rw, 1, hex('#e88672'));
   ribbon.text(role, 17, 5, C.cream, { shadow: hex('#8e3b46') });
   s.add(s.img(ribbon, Math.round((W - ribbon.w) / 2), 57));
+
+  if (greeting) {
+    const gw = vietnameseWidth(greeting), c = new Canvas(gw + 14, 18), p = c.p;
+    p.rect(1, 1, gw + 12, 16, C.ink); p.rect(0, 2, gw + 14, 14, C.ink); p.rect(2, 2, gw + 10, 14, C.gold); p.rect(3, 3, gw + 8, 12, C.cream);
+    vietnamese(c, greeting, 7, 7, hex('#a8323a'));
+    s.css.push('@keyframes swing{50%{transform:translateY(1px)}}.swing{animation:swing 2.4s step-end infinite}');
+    s.add(`<g class="swing">${s.img(c, Math.round((W - c.w) / 2), 76)}</g>`);
+  }
 
   // window frame with notched corners
   const rim = new Canvas(W, H), r = rim.p;

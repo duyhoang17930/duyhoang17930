@@ -156,12 +156,15 @@ export class Svg {
   }
 
   /** Bake a clip into a horizontal strip, cropped to what the clip covers. Same clip twice = one strip. */
-  sheet(id, opts = {}, { fps = 8, scale = 1, frames } = {}) {
-    const key = JSON.stringify([id, opts, fps, frames]);
+  sheet(id, opts = {}, { fps = 8, scale = 1, frames, paint } = {}) {
+    const key = JSON.stringify([id, opts, fps, frames, paint?.name]);
     if (this.sheets.has(key)) return this.sheets.get(key);
     const { meta } = mods.get(id), [w, h] = meta.size, [ox, oy] = meta.origin;
     const list = frames ?? Array.from({ length: Math.max(1, Math.round(meta.duration * fps)) }, (_, i) => ({ t: (i * meta.duration) / Math.max(1, Math.round(meta.duration * fps)) }));
-    const shots = list.map(({ t = 0, ...more }) => new Canvas(w, h).stamp(id, ox, oy, { ...opts, ...more }, t).rgba());
+    const shots = list.map(({ t = 0, ...more }) => {
+      const c = new Canvas(w, h).stamp(id, ox, oy, { ...opts, ...more }, t);
+      return (paint ? paint(c) : c).rgba();
+    });
     let x0 = w, y0 = h, x1 = 0, y1 = 0;
     for (const s of shots) for (let i = 0; i < w * h; i++) if (s[i * 4 + 3]) {
       const x = i % w, y = (i / w) | 0;
@@ -181,8 +184,8 @@ export class Svg {
     return out;
   }
   /** Place a clip with its pivot at (x, y). `at` = the scene time its first frame should land on. */
-  sprite(id, x, y, { opts, fps, frames, scale = 1, at = 0, cls, attr = '' } = {}) {
-    const s = this.sheet(id, opts, { fps, frames });
+  sprite(id, x, y, { opts, fps, frames, paint, scale = 1, at = 0, cls, attr = '' } = {}) {
+    const s = this.sheet(id, opts, { fps, frames, paint });
     const delay = at ? ` style="animation-delay:${n2(at - this.loop)}s"` : '';
     const use = `<use href="#${s.ref}" class="${cls ?? (s.N > 1 ? s.ref : '')}"${delay}/>`;
     return `<svg x="${n2(x + s.dx * scale)}" y="${n2(y + s.dy * scale)}" width="${n2(s.cw * scale)}" height="${n2(s.ch * scale)}" viewBox="0 0 ${s.cw} ${s.ch}"${attr && ` ${attr}`}>${use}</svg>`;
@@ -224,7 +227,7 @@ export class Svg {
       `<defs>${this.defs.join('')}</defs>${this.body.join('')}</svg>\n`;
   }
   save(name) {
-    const out = path.join(ROOT, 'assets/farm', `${name}.svg`), s = this.toString();
+    const out = path.join(process.env.FARM_OUT ?? path.join(ROOT, 'assets/farm'), `${name}.svg`), s = this.toString();
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, s);
     console.log(`${name}.svg`.padEnd(24), `${(s.length / 1024).toFixed(0)} KB`);

@@ -1,24 +1,29 @@
 import { Canvas, Svg, C, core, use, panel, inset, tab, width, wrapText } from './kit.mjs';
+import { event, grass, line as hello, look, season, snowy } from './season.mjs';
+import { centerpiece, falling, lay, repaint, snowcap, treeLights, trim, wavingFlag } from './festive.mjs';
 import { NAME, DIALOGUE, INVENTORY, QUESTS, BUTTONS } from './content.mjs';
 
 const { hex, rand } = core;
 const W = 420;
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+const turf = { winter: ['#dbe8ef', '#fafdff'], autumn: ['#94803f', '#c9ab58'] }[season]?.map(hex) ?? [C.green, C.leaf];
 const PLAYER = ['player/idle', 'player/walk', 'player/celebration', 'player/sleeping'];
 
 // ------------------------------------------------------------------ dialogue: five pages, typed out
 export async function dialogue() {
   await use(...PLAYER);
-  const H = 72, PAGE = 5.5, s = new Svg(W, H, `Dialogue box. ${DIALOGUE.join(' ')}`, DIALOGUE.length * PAGE);
+  const LINES = hello ? [hello, ...DIALOGUE] : DIALOGUE;
+  const H = 72, PAGE = 5.5, s = new Svg(W, H, `Dialogue box. ${LINES.join(' ')}`, LINES.length * PAGE);
   const c = new Canvas(W, H);
   panel(c.p, 0, 6, W, H - 6);
   c.p.rect(9, 15, 54, 48, C.brown);
   c.p.rect(10, 16, 52, 46, C.sky);
-  c.p.rect(10, 50, 52, 12, C.green);
-  c.p.rect(10, 50, 52, 1, C.leaf);
+  c.p.rect(10, 50, 52, 12, turf[0]);
+  c.p.rect(10, 50, 52, 1, turf[1]);
+  const deco = trim(s, c, 4, 6, W - 8, { hang: [128, W - 12] });
   tab(c.p, 70, 0, 'HOÀNG');
-  s.add(s.img(c), `<svg x="10" y="16" width="52" height="46" viewBox="0 0 52 46">${s.sprite('player/idle', 26, 62, { scale: 2, fps: 6 })}</svg>`);
-  DIALOGUE.forEach((line, i) => {
+  s.add(s.img(c), deco, `<svg x="10" y="16" width="52" height="46" viewBox="0 0 52 46">${s.sprite('player/idle', 26, 62, { scale: 2, fps: 6 })}${falling(s, 52, 46, 0.35)}</svg>`);
+  LINES.forEach((line, i) => {
     const t = i * PAGE, rows = wrapText(line, W - 92);
     if (rows.length > 3) throw new Error(`Dialogue line ${i + 1} is too long`);
     let at = t + 0.2, body = '';
@@ -57,12 +62,13 @@ export async function status(d) {
   const H = 158, s = new Svg(W, H, `Character status: ${NAME}, level ${level}, ${d.total} contributions, streak ${d.streak} days, best ${d.longest} days.`, 18);
   const c = new Canvas(W, H);
   panel(c.p, 0, 7, W, H - 7);
+  const deco = trim(s, c, 4, 7, W - 8, { hang: [78, W - 12] });
   tab(c.p, 14, 0, 'STATUS');
 
   inset(c.p, 12, 22, 84, 84, C.sky);
-  c.p.rect(13, 84, 82, 21, C.green);
-  c.p.rect(13, 84, 82, 1, C.leaf);
-  for (let i = 0; i < 9; i++) c.p.rect(18 + i * 9 - (i % 2) * 3, 90 + (i * 5) % 12, 2, 1, C.leaf);
+  c.p.rect(13, 84, 82, 21, turf[0]);
+  c.p.rect(13, 84, 82, 1, turf[1]);
+  for (let i = 0; i < 9; i++) c.p.rect(18 + i * 9 - (i % 2) * 3, 90 + (i * 5) % 12, 2, 1, turf[1]);
   c.text(`LV ${level}`, 54, 112, C.red, { align: 'center' });
   const live = [`<svg x="13" y="23" width="82" height="82" viewBox="0 0 82 82">${s.actor([
     { id: 'player/idle', from: 0, to: 12, x: 0, y: 0, fps: 6 }, { id: 'player/celebration', from: 12, to: 18, x: 0, y: 0, fps: 12 }])}</svg>`.replace('viewBox="0 0 82 82"', 'viewBox="-20.5 -32 41 41"')];
@@ -108,7 +114,7 @@ export async function status(d) {
     live.push(`<g class="bob" style="animation-delay:-${i * 0.4}s">${s.sprite(icon, x + 11, 131, { fps: 6 })}</g>`);
   });
   s.css.push('@keyframes bob{50%{transform:translateY(-1px)}}.bob{animation:bob 1.6s step-end infinite}');
-  s.add(s.img(c), ...live);
+  s.add(s.img(c), deco, ...live, `<svg x="13" y="23" width="82" height="82" viewBox="0 0 82 82">${falling(s, 82, 82, 0.4)}</svg>`);
   s.save('status');
 }
 
@@ -118,6 +124,7 @@ export async function inventory() {
   const COLS = 9, CW = 44, CH = 47, STEP = 2, H = 144, s = new Svg(W, H, `Inventory: ${INVENTORY.map(([n]) => n).join(', ')}`, INVENTORY.length * STEP);
   const c = new Canvas(W, H), cells = INVENTORY.map((_, i) => [12 + (i % COLS) * CW, 21 + Math.floor(i / COLS) * CH]);
   panel(c.p, 0, 7, W, H - 7);
+  const deco = trim(s, c, 4, 7, W - 8, { hang: [98, W - 12] });
   tab(c.p, 14, 0, 'INVENTORY');
   inset(c.p, 12, 116, W - 24, 18, C.cream);
   for (const [i, [x, y]] of cells.entries()) {
@@ -127,7 +134,7 @@ export async function inventory() {
     c.p.rect(x + 7, y + 2, 30, 1, C.plum);
     c.text(INVENTORY[i][0], x + 22, y + 37, C.brown, { font: 'mini', align: 'center' });
   }
-  s.add(s.img(c));
+  s.add(s.img(c), deco);
   INVENTORY.forEach(([, id, note], i) => {
     const [x, y] = cells[i], t = i * STEP, big = id.startsWith('objects/') || id.startsWith('weapons/');
     // center the icon on what it actually draws
@@ -163,11 +170,12 @@ export async function quests(d) {
   hc.p.rect(0, 12, W, 2, C.ink);
   hc.p.rect(0, 12, W, 1, C.amber);
   const tw = width('QUEST BOARD') + 16, tx = Math.round((W - tw) / 2);
+  const left = trim(head, hc, 0, 12, tx - 34, { hang: [6, tx - 40] }), right = trim(head, hc, tx + tw + 34, 12, W - tx - tw - 34, { hang: [tx + tw + 40, W - 6] });
   hc.p.rect(tx - 6, 4, tw + 12, 19, C.ink);
   hc.p.rect(tx - 5, 5, tw + 10, 17, C.brown);
   tab(hc.p, tx, 6, 'QUEST BOARD');
   head.css.push('@keyframes bob{50%{transform:translateY(-2px)}}.bob{animation:bob 1s step-end infinite}');
-  head.add(head.img(hc), ...[tx - 22, tx + tw + 22].map((x) => `<g class="bob">${head.sprite('ui/quest-marker', x, 13, { fps: 6 })}</g>`));
+  head.add(head.img(hc), left, right, ...[tx - 22, tx + tw + 22].map((x) => `<g class="bob">${head.sprite('ui/quest-marker', x, 13, { fps: 6 })}</g>`));
   head.save('quests');
 
   const CW = 206, CH = 96;
@@ -179,10 +187,11 @@ export async function quests(d) {
     panel(c.p, 0, 0, CW, CH);
     inset(c.p, 8, 8, 78, 80, C.sky);
     for (let y = 0; y < 2; y++) for (let x = 0; x < 5; x++) {
-      const g = new Canvas(16, 16).stamp('tiles/grass', 8, 12, { tileX: x + i * 7, tileY: y, season: 'summer' });
+      const g = new Canvas(16, 16).stamp('tiles/grass', 8, 12, { tileX: x + i * 7, tileY: y, ...grass });
       for (let k = 0; k < 256; k++) { const px = 9 + x * 16 + (k % 16), py = 66 + y * 16 + ((k / 16) | 0); if (px < 85 && py < 87) c.p.put(px, py, g.frame.color[k]); }
     }
-    c.p.circle(20, 20, 4, C.cream); c.p.circle(26, 21, 5, C.cream); c.p.circle(33, 21, 3.5, C.cream);
+    const deco = trim(s, c, 9, 9, 76, { hang: [9, 85], gap: 19, edge: false }); trim(s, c, 3, 1, CW - 6, { hang: null });
+    if (!event) { c.p.circle(20, 20, 4, C.cream); c.p.circle(26, 21, 5, C.cream); c.p.circle(33, 21, 3.5, C.cream); }
     const title = (q.title ?? q.repo).replaceAll('-', ' ').toUpperCase(), big = width(title) <= 106;
     if (!big && width(title, 'mini') > 106) throw new Error(`Quest title too long: ${title}`);
     c.text(title, 92, big ? 11 : 12, C.red, { font: big ? 'big' : 'mini' });
@@ -194,7 +203,7 @@ export async function quests(d) {
     c.p.circle(187, 76, 10, C.red);
     c.p.circle(187, 76, 8.4, C.paper);
     c.text(rank, 187.5, 73, C.red, { align: 'center' });
-    s.add(s.img(c), `<svg x="9" y="9" width="76" height="78" viewBox="9 9 76 78">${s.sprite(q.building, 46, 80, { fps: 6, scale: 1 })}</svg>`);
+    s.add(s.img(c), `<svg x="9" y="9" width="76" height="78" viewBox="9 9 76 78">${s.sprite(q.building, 46, 80, { fps: 6, scale: 1, paint: snowy ? snowcap : null })}${falling(s, 90, 90, 0.4)}</svg>`, deco);
     if (i < 2) { // the two active quests are marked
       s.css.push('@keyframes bob{50%{transform:translateY(-2px)}}.bob{animation:bob 1s step-end infinite}');
       s.add(`<g class="bob">${s.sprite('ui/quest-marker', 75, 21, { fps: 6 })}</g>`);
@@ -226,10 +235,11 @@ export async function field(d) {
   const c = new Canvas(W, H);
   panel(c.p, 0, 7, W, H - 7);
   for (let y = 0; y < 6; y++) for (let x = 0; x < 26; x++) {
-    const g = new Canvas(16, 16).stamp('tiles/grass', 8, 12, { tileX: x, tileY: y, season: 'summer' });
+    const g = new Canvas(16, 16).stamp('tiles/grass', 8, 12, { tileX: x, tileY: y, ...grass });
     for (let k = 0; k < 256; k++) { const px = 6 + x * 16 + (k % 16), py = 14 + y * 16 + ((k / 16) | 0); if (px < W - 6 && py < 107) c.p.put(px, py, g.frame.color[k]); }
   }
   c.p.rect(6, 107, W - 12, 1, C.brown);
+  const deco = trim(s, c, 4, 7, W - 8, { hang: [150, W - 12] });
   tab(c.p, 14, 0, 'CONTRIBUTION FIELD');
   const crops = new Canvas(n * T, 7 * T + 2), LV = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
   let month = -1, lastLabel = -9, best = { contributionCount: 0 };
@@ -238,7 +248,7 @@ export async function field(d) {
   d.weeks.forEach((w, i) => {
     const m = Number(w.contributionDays[0].date.slice(5, 7));
     if (m !== month && i - lastLabel > 2 && i < n - 1) {
-      c.text(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][m - 1], GX + i * T, GY - 9, C.cream, { font: 'mini', shadow: hex('#2f4a2c') });
+      c.text(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][m - 1], GX + i * T, GY - 9, snowy ? C.ink : C.cream, { font: 'mini', ...(!snowy && { shadow: hex(season === 'autumn' ? '#4a3a22' : '#2f4a2c') }) });
       lastLabel = i;
       month = m;
     }
@@ -263,7 +273,7 @@ export async function field(d) {
   for (let lv = 0; lv < 5; lv++) { c.p.rect(34 + lv * 10, 116, 8, 8, C.brown); c.p.rect(35 + lv * 10, 117, 6, 6, hex(SOIL[lv ? 1 : 0])); plant(c.p, 34.5 + lv * 10, 117, lv, 1); }
   c.text('MORE', 86, 118, C.soft, { font: 'mini' });
   c.text(`${fmt(d.year)} CONTRIBUTIONS IN THE LAST YEAR`, W - 14, 117, C.ink, { align: 'right' });
-  s.add(s.img(c), `<g class="${grow}">${s.img(crops, GX, GY)}</g>`);
+  s.add(s.img(c), deco, `<g class="${grow}">${s.img(crops, GX, GY)}</g>`);
   if (best.contributionCount) {
     const label = `BEST HARVEST ${best.contributionCount}`, lw = width(label, 'mini') + 6, f = new Canvas(lw, 13), by = GY + best.weekday * T;
     f.p.rect(0, 0, lw, 9, C.ink); f.p.rect(1, 1, lw - 2, 7, C.cream); f.text(label, 3, 2, C.red, { font: 'mini' });
@@ -289,6 +299,7 @@ export async function buttons() {
     const w = 101, h = 28, s = new Svg(w, h, b.label, 6), c = new Canvas(w, h), p = c.p;
     p.rect(2, 0, w - 4, h, C.ink); p.rect(0, 2, w, h - 4, C.ink); p.rect(1, 1, w - 2, h - 2, C.ink);
     p.rect(2, 2, w - 4, h - 4, C.amber); p.rect(2, 2, w - 4, 1, C.cream); p.rect(2, h - 5, w - 4, 3, C.brown);
+    trim(s, c, 3, 1, w - 6, { hang: null });
     c.text(b.label, 27 + (w - 32) / 2, 10, C.cream, { align: 'center', shadow: C.brown });
     const k = s.sheet(b.icon, {}, { frames: [{ t: 0 }] });
     s.css.push('@keyframes hop{0%,20%,100%{transform:none}5%{transform:translateY(-3px)}10%{transform:none}15%{transform:translateY(-1px)}}.hop{animation:hop 4s ease-out infinite}');
@@ -308,9 +319,13 @@ export async function footer() {
   }
   for (let i = 0; i < 60; i++) c.p.px(rand(i, 21) * W, rand(i, 22) * 60, hex(i % 4 ? '#8d9ac8' : '#fff1cf'));
   const g = new Canvas(W, H);
-  for (let ty = 0; ty < 3; ty++) for (let tx = 0; tx <= W / 16; tx++) g.stamp('tiles/grass', tx * 16 + 8, G + ty * 16 + 12, { tileX: tx, tileY: ty + 9, season: 'summer' });
-  for (let x = 14; x < W; x += 27) if (Math.abs(x - 210) > 66) g.stamp(x % 2 ? 'trees/pine' : 'trees/oak', x, G + 4 + (x % 5));
-  g.stamp('objects/wood-pile', 262, 98).stamp('objects/treasure-chest', 300, 104);
+  for (let ty = 0; ty < 3; ty++) for (let tx = 0; tx <= W / 16; tx++) g.stamp('tiles/grass', tx * 16 + 8, G + ty * 16 + 12, { tileX: tx, tileY: ty + 9, ...grass });
+  const woods = new Canvas(W, H);
+  for (let x = 14; x < W; x += 27) if (Math.abs(x - 210) > 66) woods.stamp(x % 2 ? 'trees/pine' : 'trees/oak', x, G + 4 + (x % 5));
+  if (look.oak) repaint(woods, look.oak, ([r, g, b]) => g > r && g > b * 1.25);
+  woods.stamp('objects/wood-pile', 262, 98).stamp('objects/treasure-chest', 300, 104);
+  lay(g, snowy ? snowcap(woods) : woods);
+  centerpiece(g, 338, 108);
   // firelight: everything fades to night with distance from the fire
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const v = g.frame.color[y * W + x];
@@ -330,13 +345,14 @@ export async function footer() {
   for (let i = 0; i < 7; i++) s.add(`<path class="ember" style="animation-delay:-${(i * 0.37).toFixed(2)}s" fill="${i % 2 ? '#ffd36a' : '#f08a3c'}" d="M${204 + ((i * 5) % 13)} 84h1v1h-1z"/>`);
   s.add(s.sprite('player/sleeping', 168, 104, { fps: 6 }), s.sprite('emotes/sleeping', 176, 96, { fps: 6 }));
   s.add(s.sprite('animals/cat', 242, 106, { opts: { facing: 'left', anim: 'idle' }, fps: 5 }));
+  s.add(falling(s, W, H, 0.5), event === 'christmas' ? treeLights(s, 338, 108) : event === 'flag' ? wavingFlag(s, 338, 108) : '');
   const t = new Canvas(W, 40);
   t.text('GAME SAVED', 210, 5, C.gold, { align: 'center', scale: 2, outline: C.ink });
   t.text('THANKS FOR VISITING. COME BACK NEXT SEASON!', 210, 26, C.cream, { align: 'center', outline: C.ink });
   s.add(s.img(t, 0, 6));
-  const rim = new Canvas(W, H), r = rim.p;
+  const rim = new Canvas(W, H), r = rim.p, deco = [[8, 142], [278, W - 8]].map((hang) => trim(s, rim, 3, 2, W - 6, { hang, edge: false })).join('');
   for (const [i, k] of [C.ink, C.mauve, C.ink].entries()) { r.rect(i, i, W - 2 * i, 1, k); r.rect(i, H - 1 - i, W - 2 * i, 1, k); r.rect(i, i, 1, H - 2 * i, k); r.rect(W - 1 - i, i, 1, H - 2 * i, k); }
   for (const cx of [0, W - 6]) for (const cy of [0, H - 6]) { r.rect(cx, cy, 6, 6, C.ink); r.rect(cx + 1, cy + 1, 4, 4, C.gold); r.rect(cx + 2, cy + 2, 2, 2, C.cream); }
-  s.add(s.img(rim));
+  s.add(s.img(rim), deco);
   s.save('footer');
 }
