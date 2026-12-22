@@ -1,0 +1,39 @@
+name: Tend the farm
+on:
+  schedule:
+    - cron: '17 20 * * *' # 03:17 in Da Nang
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/farm/**', '.github/workflows/farm.yml']
+permissions:
+  contents: write
+concurrency:
+  group: farm
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: duyhoang17930/farmfx
+          ref: eaf1966c1693988901406b364592efe58e680b62
+          path: .farmfx
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/farm/build.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+      - name: Commit new harvest
+        run: |
+          git add assets/farm
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: update farm'
+          git pull --rebase
+          git push
