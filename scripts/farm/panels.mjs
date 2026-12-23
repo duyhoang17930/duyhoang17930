@@ -1,4 +1,4 @@
-import { Canvas, Svg, C, core, use, panel, inset, tab, width, wrapText } from './kit.mjs';
+import { Canvas, Glow, Svg, C, core, use, panel, inset, tab, width, wrapText } from './kit.mjs';
 import { event, grass, line as hello, look, season, snowy } from './season.mjs';
 import { centerpiece, falling, lay, repaint, snowcap, treeLights, trim, wavingFlag } from './festive.mjs';
 import { NAME, DIALOGUE, INVENTORY, QUESTS, BUTTONS } from './content.mjs';
@@ -332,17 +332,15 @@ export async function footer() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const v = g.frame.color[y * W + x];
     if (!v) continue;
-    const dist = Math.hypot((x - 210) / 1.7, y - 96), lit = Math.max(0, 1 - dist / 74), step = Math.floor(lit * 5 + ((x + y * 2) % 4) / 5) / 5;
+    const dist = Math.hypot((x - 210) / 1.7, y - 96), lit = Math.max(0, 1 - dist / 74), step = Math.ceil(lit * 4) / 4; // hard rings, no dither
     c.p.px(x, y, core.mix(hex('#1b1e44'), core.mix(v, hex('#e89a4a'), 0.12 * step), 0.34 + 0.62 * Math.min(1, step)));
   }
   s.add(s.img(c));
   s.css.push('@keyframes flick{0%,100%{opacity:.75}30%{opacity:1}60%{opacity:.6}}.flick{animation:flick .9s steps(3) infinite}@keyframes tw{50%{opacity:.1}}.tw{animation:tw 2.4s steps(3) infinite}@keyframes rise{0%{transform:none;opacity:1}100%{transform:translate(7px,-46px);opacity:0}}.ember{animation:rise 2.6s linear infinite}');
   let extra = '';
   for (let i = 0; i < 14; i++) extra += `<path class="tw" style="animation-delay:-${(i * 0.37).toFixed(2)}s" fill="#fff1cf" d="M${Math.floor(rand(i, 31) * W)} ${Math.floor(rand(i, 32) * 44)}h1v1h-1z"/>`;
-  const glow = new Canvas(120, 60);
-  glow.p.ellipse(60, 34, 56, 22, hex('#ffb35a'), 0.1);
-  glow.p.ellipse(60, 34, 36, 14, hex('#ffc870'), 0.14);
-  extra += `<g class="flick">${s.img(glow, 150, 66)}</g>`;
+  const glow = new Glow(120, 60, [[1, 0.09], [0.66, 0.11], [0.38, 0.14]]).add(60, 34, 56, '#ffb35a', 22);
+  extra += `<g class="flick">${glow.svg(s, 150, 66)}</g>`;
   s.add(extra, s.sprite('objects/campfire', 210, 100, { fps: 10 }));
   for (let i = 0; i < 7; i++) s.add(`<path class="ember" style="animation-delay:-${(i * 0.37).toFixed(2)}s" fill="${i % 2 ? '#ffd36a' : '#f08a3c'}" d="M${204 + ((i * 5) % 13)} 84h1v1h-1z"/>`);
   s.add(s.sprite('player/sleeping', 168, 104, { fps: 6 }), s.sprite('emotes/sleeping', 176, 96, { fps: 6 }));

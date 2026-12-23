@@ -1,5 +1,5 @@
 // Hand-drawn extras for the seasons and special days. Everything is original pixel art or a recolored farmfx sprite.
-import { Canvas, C, core, width } from './kit.mjs';
+import { Canvas, Glow, C, core, width } from './kit.mjs';
 import { event, look, season, snowy } from './season.mjs';
 
 const { hex, rand } = core;
@@ -117,18 +117,50 @@ function flower(p, x, y, h, color) {
   p.rect(x - 1, y - h, 2, h, hex('#3f7a3c')); p.rect(x - 1, y - h, 1, h, hex('#8cc255')); p.rect(x + 1, y - h * 0.5, 3, 1, C.leaf); p.rect(x - 3, y - h * 0.35, 3, 1, C.leaf);
   p.circle(x, y - h, 4.6, C.ink); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) p.circle(x + dx, y - h + dy, 1.8, hex(color)); p.rect(x - 1, y - h - 1, 2, 2, hex(color === '#f5c93c' ? '#a5642c' : '#ffe27a'));
 }
+/** Rows of characters as pixels, top-left at (x, y), with a 1 px outline in colors.o around them. */
+function pixmap(p, rows, x, y, colors) {
+  const at = (i, j) => rows[j]?.[i] && rows[j][i] !== '.';
+  for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= rows[0].length; i++) {
+    if (at(i, j)) p.px(x + i, y + j, hex(colors[rows[j][i]]));
+    else if (colors.o && (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1))) p.px(x + i, y + j, hex(colors.o));
+  }
+}
+const PINE = { o: '#16232a', 1: '#1d4b3a', 2: '#2b6b48', 3: '#3f8a55', 4: '#6fb26a', b: '#5a3426', c: '#7a4b34', g: '#f2c14e', w: '#f4f8ff', s: '#b9c9e0', y: '#ffd75e', z: '#fff3b0' };
+/** A Christmas pine, 39 by 50: three scalloped tiers lit from the left, snow on the lit slopes, a garland and a star. */
+function pine() {
+  const W = 39, H = 50, cx = 19, m = Array.from({ length: H }, () => Array(W).fill('.'));
+  const put = (x, y, ch) => { if (m[y]?.[x] !== undefined) m[y][x] = ch; };
+  for (let y = 44; y < H; y++) for (let x = cx - 2; x <= cx + 2; x++) put(x, y, x < cx ? 'c' : 'b');
+  const tiers = [[7, 18, 8], [14, 30, 13], [23, 45, 18]];
+  tiers.forEach(([top, bottom, half], t) => {
+    const hem = (x) => (x - cx + 64 + t * 2) % 5; // where the boughs droop
+    for (let y = top; y <= bottom; y++) {
+      const w = Math.round(1 + (half - 1) * Math.pow((y - top) / (bottom - top), 0.9));
+      for (let x = cx - w; x <= cx + w; x++) {
+        const rel = (x - cx) / Math.max(1, w);
+        if ((y === bottom && hem(x) > 2) || (y === bottom - 1 && hem(x) > 3 && Math.abs(rel) > 0.2)) continue;
+        let ch = y >= bottom - 1 ? (rel < -0.3 ? '3' : '2') : rel < -0.45 ? '4' : rel < 0.25 ? '3' : '2';
+        if (t && y < top + 3 && Math.abs(x - cx) < tiers[t - 1][2] - 1) ch = '1'; // shade under the tier above
+        if (ch !== '1' && (x * 3 + y * 5) % 11 === 0) ch = { 4: '3', 3: '2', 2: '1' }[ch]; // needles
+        put(x, y, ch);
+      }
+      if (y < top + (bottom - top) * 0.4) { put(cx - w, y, 'w'); if (y > top + 1) put(cx - w + 1, y, 's'); }
+    }
+    for (let x = cx - half; x <= cx + half; x++) if (m[bottom][x] !== '.' && hem(x) === 1) put(x, bottom - 2, 'w');
+    const gy = Math.round(top + (bottom - top) * 0.42), gw = Math.round(1 + (half - 1) * 0.42);
+    for (let x = cx - gw; x <= cx + gw + 2; x++) { const v = (x - cx + gw) / (2 * gw + 2); put(x, gy + Math.round(v * 3 + Math.sin(v * Math.PI) * 2.5), 'g'); }
+  });
+  for (const [x, y] of [[0, 0], [0, 1], [-1, 2], [0, 2], [1, 2], [-3, 2], [-2, 2], [2, 2], [3, 2], [-1, 3], [0, 3], [1, 3], [-2, 4], [-1, 4], [0, 4], [1, 4], [2, 4], [-2, 5], [2, 5]]) put(cx + x, y + 1, 'y');
+  put(cx, 3, 'w'); put(cx - 1, 3, 'z');
+  return m.map((r) => r.join(''));
+}
+
 /** The day's big decoration, standing at (FX, FY). */
 export function centerpiece(c, FX, FY) {
   const p = c.p;
   if (event === 'christmas') {
-    p.ellipse(FX, FY, 19, 3, hex('#5b7389'), 0.4);
-    p.rect(FX - 3, FY - 7, 6, 7, C.ink); p.rect(FX - 2, FY - 7, 4, 6, hex('#7a4b34'));
-    for (const [top, bottom, half] of [[-24, -6, 18], [-34, -17, 14], [-43, -27, 10]]) for (let y = top; y <= bottom; y++) {
-      const w = Math.round(2 + ((half - 2) * (y - top)) / (bottom - top));
-      p.rect(FX - w - 1, FY + y, 2 * w + 2, 1, C.ink); p.rect(FX - w, FY + y, 2 * w, 1, hex(y > bottom - 2 ? '#1d4b3a' : '#2b6b48')); p.rect(FX - w, FY + y, Math.ceil(w * 0.8), 1, hex(y > bottom - 2 ? '#2b6b48' : '#3f8a55'));
-    }
-    for (const [y, w] of [[-31, 6], [-21, 9], [-10, 12]]) for (let i = -w; i <= w; i++) p.px(FX + i, FY + y + Math.round(2.4 * (1 - (i / w) ** 2)), hex('#ffe28a'));
-    star(p, FX, FY - 45, 6, '#2a2133'); star(p, FX, FY - 45, 5, '#ffe06a');
+    p.ellipse(FX, FY, 21, 3, hex('#5b7389'), 0.4);
+    pixmap(p, pine(), FX - 19, FY - 49, PINE);
     gift(p, FX - 27, FY - 8, 11, 9, ['#c8504f', '#e88672', '#97303b'], '#ffe28a');
     gift(p, FX + 14, FY - 10, 13, 11, ['#4a8fa8', '#8fd0d8', '#326a80'], '#fff1cf');
     gift(p, FX - 13, FY - 4, 9, 7, ['#5f9a4c', '#9ccb5c', '#3f7a3c'], '#c8504f');
@@ -221,7 +253,7 @@ export function wavingFlag(s, FX, FY) {
   s.css.push('@keyframes flag{0%{opacity:1}16.67%,100%{opacity:0}}');
   return out;
 }
-export const treeLights = (s, x, y) => bulbs(s, [[-5, -30], [2, -29], [-9, -20], [-2, -19], [6, -20], [-12, -10], [-5, -8], [3, -8], [10, -10], [-3, -37], [1, -35]].map(([dx, dy]) => [x + dx, y + dy]));
+export const treeLights = (s, x, y) => bulbs(s, [[-3, -38], [2, -36], [-4, -30], [4, -32], [-1, -27], [-8, -23], [-3, -20], [7, -21], [8, -17], [-11, -12], [-6, -9], [2, -12], [9, -8], [12, -11]].map(([dx, dy]) => [x + dx, y + dy]));
 
 /** Small moving parts in front of the land. */
 export function lively(s) {
@@ -266,22 +298,22 @@ export function nightSky(s, W, NIGHT, DAWN) {
   return out;
 }
 
-/** Glows that switch on with the lamps. */
-export function glows(c) {
-  const p = c.p, glow = (x, y, r, color) => { p.circle(x, y, r, hex(color), 0.14); p.circle(x, y, r * 0.6, hex(color), 0.2); };
-  if (event === 'christmas') { glow(FX, FY - 45, 13, '#ffe28a'); glow(FX, FY - 20, 24, '#ffd27a'); }
+/** Glows that switch on with the lamps: pools go on g (a Glow), anything solid on the canvas c. */
+export function glows(g, c) {
+  const glow = (x, y, r, color) => g.add(x, y, r, color);
+  if (event === 'christmas') { glow(FX, FY - 46, 10, '#ffe28a'); glow(FX, FY - 22, 26, '#ffd27a'); }
   if (event === 'tet' || event === 'midautumn') for (const x of [34, 91]) glow(x, 135, 12, '#ff8a4a');
   if (event === 'midautumn') for (const [x, y] of [[-24, -26], [0, -32], [24, -26]]) glow(FX + x, FY + y, 17, '#ffd27a');
-  if (event === 'halloween') for (const [x, y, r] of [[FX - 18, FY - 6, 14], [FX + 3, FY - 8, 17], [336, 200, 14]]) { glow(x, y, r, '#ffa03a'); const g = hex('#ffe27a'); p.rect(x - 4, y - 3, 2, 2, g); p.rect(x + 2, y - 3, 2, 2, g); p.rect(x - 4, y + 1, 9, 1, g); }
+  if (event === 'halloween') for (const [x, y, r] of [[FX - 18, FY - 6, 14], [FX + 3, FY - 8, 17], [336, 200, 14]]) { glow(x, y, r, '#ffa03a'); const k = hex('#ffe27a'), p = c.p; p.rect(x - 4, y - 3, 2, 2, k); p.rect(x + 2, y - 3, 2, 2, k); p.rect(x - 4, y + 1, 9, 1, k); }
 }
 
-/** The centerpiece under its own spotlight, once the farmer has gone home. */
+/** The centerpiece under its own spotlight, once the farmer has gone home: { c, glow }. */
 export function spotlight() {
   if (!event || event === 'newyear') return null;
-  const c = new Canvas(420, 210);
-  if (event !== 'christmas' && event !== 'midautumn' && event !== 'halloween') { c.p.circle(FX, FY - 18, 36, hex('#ffe08a'), 0.12); c.p.circle(FX, FY - 14, 24, hex('#ffe08a'), 0.14); }
+  const c = new Canvas(420, 210), glow = new Glow(420, 210, [[1, 0.1], [0.66, 0.12]]);
+  if (event !== 'christmas' && event !== 'midautumn' && event !== 'halloween') glow.add(FX, FY - 16, 36, '#ffe08a', 30);
   centerpiece(c, FX, FY);
-  return c;
+  return { c, glow };
 }
 
 /** A Santa hat for the first letter of the name. */

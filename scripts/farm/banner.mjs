@@ -1,5 +1,5 @@
 // One day on the farm, 30 s: sow, water, watch it grow, harvest, level up, walk home, sleep, sunrise.
-import { Canvas, Svg, C, core, use, width } from './kit.mjs';
+import { Canvas, Glow, Svg, C, core, use, width } from './kit.mjs';
 import { event, grass, greeting, look, season, snowy } from './season.mjs';
 import { falling, glows, hat, lay, litter, lively, nightSky, repaint, snowcap, spotlight, vietnamese, vietnameseWidth, yard } from './festive.mjs';
 
@@ -102,13 +102,11 @@ export async function banner() {
   s.add(`<g class="${nightT}" opacity="0">${s.img(sky(SKY.night))}${stars}<path class="shoot" fill="#fff" d="M330 12h2v1h-2zM332 11h3v1h-3zM335 10h4v1h-4z"/></g>`);
 
   const orb = (r, rim, body, light, extra) => {
-    const c = new Canvas(44, 44), p = c.p;
-    p.circle(22, 22, r + 6, hex(light), 0.16);
-    p.circle(22, 22, r + 3, hex(light), 0.24);
+    const c = new Canvas(44, 44), p = c.p, halo = new Glow(44, 44, [[1, 0.14], [(r + 3) / (r + 6), 0.2]]).add(22, 22, r + 6, light);
     p.circle(22, 22, r, hex(rim));
     p.circle(21.5, 21.5, r - 1.5, hex(body));
     extra?.(p);
-    return c;
+    return halo.svg(s) + s.img(c);
   };
   const arc = (t0, t1, u0, u1) => Array.from({ length: 13 }, (_, i) => {
     const u = u0 + ((u1 - u0) * i) / 12;
@@ -116,8 +114,8 @@ export async function banner() {
   });
   const sunT = s.track([...arc(0, 21, 0.14, 1.02), [21.1, 'transform:translate(-30px,120px)'], [DAWN - 0.5, 'transform:translate(-20px,112px)'], ...arc(DAWN, LOOP, 0, 0.14)]);
   const moonT = s.track([[0, 'transform:translate(60px,130px)'], [NIGHT - 1.5, 'transform:translate(60px,130px)'], ...arc(NIGHT - 1.4, DAWN + 1, 0.12, 0.96), [DAWN + 1.1, 'transform:translate(60px,130px)'], [LOOP, 'transform:translate(60px,130px)']]);
-  s.add(`<g class="${sunT}" transform="translate(300 14)">${s.img(orb(11, '#f6b54a', '#ffe28a', '#ffe9a0'))}</g>`);
-  s.add(`<g class="${moonT}" transform="translate(60 130)">${s.img(orb(event === 'midautumn' ? 15 : 10, '#c9c6d8', '#f4efd8', '#bcc8ff', (p) => { p.circle(18, 19, 2, hex('#d5d0cc')); p.circle(25, 24, 2.5, hex('#d5d0cc')); p.circle(20, 27, 1, hex('#d5d0cc')); }))}</g>`);
+  s.add(`<g class="${sunT}" transform="translate(300 14)">${(orb(11, '#f6b54a', '#ffe28a', '#ffe9a0'))}</g>`);
+  s.add(`<g class="${moonT}" transform="translate(60 130)">${(orb(event === 'midautumn' ? 15 : 10, '#c9c6d8', '#f4efd8', '#bcc8ff', (p) => { p.circle(18, 19, 2, hex('#d5d0cc')); p.circle(25, 24, 2.5, hex('#d5d0cc')); p.circle(20, 27, 1, hex('#d5d0cc')); }))}</g>`);
 
   const cloud = (seed, w) => {
     const c = new Canvas(w, 20), p = c.p, puffs = Array.from({ length: 5 }, (_, i) => [7 + ((w - 14) * i) / 4, 13 - 4 * Math.sin((i / 4) * Math.PI) - 2 * rand(seed, i), 4 + 3 * Math.sin((i / 4) * Math.PI)]);
@@ -211,11 +209,12 @@ export async function banner() {
     const r = c & 255, g = (c >>> 8) & 255, b = (c >>> 16) & 255, y = (i / W) | 0;
     if (c && r > 215 && g > 160 && b < 150 && y > 118) lights.frame.color[i] = c;
   });
-  for (const x of [48, 75]) { lights.p.circle(x, 137, 13, hex('#ffcf6a'), 0.16); lights.p.circle(x, 137, 8, hex('#ffcf6a'), 0.2); }
   lights.stamp('objects/street-lamp', 134, 158, {}, 0.5);
-  lights.p.circle(134, 134, 20, hex('#ffe08a'), 0.12);
-  lights.p.circle(134, 134, 12, hex('#ffe08a'), 0.16);
-  glows(lights);
+  // pools of light: the windows spill onto the yard, the lamp lights the road under it
+  const pools = new Glow(W, H);
+  for (const x of [48, 75]) pools.add(x, 138, 14, '#ffcf6a', 10);
+  pools.add(134, 136, 22, '#ffe08a', 18).add(134, 159, 20, '#ffe08a', 5);
+  glows(pools, lights);
   const lightT = s.track([[0, 0], [DUSK + 0.6, 0], [DUSK + 0.7, 1], [DAWN + 0.6, 1], [DAWN + 0.7, 0], [LOOP, 0]].map(([t, v]) => [t, `opacity:${v}`]));
   let flies = '';
   for (let i = 0; i < (snowy ? 0 : 22); i++) {
@@ -223,9 +222,9 @@ export async function banner() {
     flies += `<g class="fl" style="animation-delay:-${(rand(i, 13) * 4).toFixed(1)}s"><path fill="#d9f27a" opacity=".3" d="M${x - 1} ${y - 1}h3v3h-3z"/><path fill="#f6ffb0" d="M${x} ${y}h1v1h-1z"/></g>`;
   }
   s.css.push('@keyframes fl{0%{transform:none;opacity:0}25%{opacity:1}50%{transform:translate(6px,-5px);opacity:.1}75%{opacity:1}100%{transform:translate(-3px,-9px);opacity:0}}.fl{animation:fl 4s linear infinite}');
-  s.add(`<g class="${lightT}" opacity="0">${s.img(lights)}${flies}</g>`);
+  s.add(`<g class="${lightT}" opacity="0">${pools.svg(s)}${s.img(lights)}${flies}</g>`);
   const spot = spotlight();
-  if (spot) s.add(`<g class="${s.during(23.3, DAWN + 0.6)}" opacity="0">${s.img(spot)}</g>`);
+  if (spot) s.add(`<g class="${s.during(23.3, DAWN + 0.6)}" opacity="0">${spot.glow.svg(s)}${s.img(spot.c)}</g>`);
   s.add(lively(s));
   s.add(`<g class="${s.during(24.2, 28.6)}" opacity="0">${s.sprite('emotes/sleeping', 66, 112, { fps: 6 })}</g>`);
 

@@ -128,6 +128,25 @@ export class Canvas {
   rgba() { return composite(this.frame, new Uint8ClampedArray(this.w * this.h * 4), null); }
   uri() { return dataUri(this.w, this.h, this.rgba()); }
 }
+/**
+ * Light pools in hard steps. A painter circle at low alpha fades by ordered dither, which reads as a grid of dots
+ * over the scene; here every step is solid pixels on its own layer, and the SVG fades the layer, so the pool is a
+ * few clean translucent rings that brighten where they overlap.
+ */
+export class Glow {
+  constructor(w, h, levels = [[1, 0.1], [0.68, 0.12], [0.4, 0.16]]) {
+    this.levels = levels;
+    this.layers = levels.map(() => new Canvas(w, h));
+  }
+  /** A pool at (x, y), rx by ry (ry defaults to rx), in color. */
+  add(x, y, rx, color, ry = rx) {
+    this.levels.forEach(([k], i) => this.layers[i].p.ellipse(x, y, rx * k, ry * k, typeof color === 'string' ? hex(color) : color));
+    return this;
+  }
+  svg(s, x = 0, y = 0) {
+    return this.layers.map((c, i) => `<g opacity="${this.levels[i][1]}">${s.img(c, x, y)}</g>`).join('');
+  }
+}
 export const dataUri = (w, h, rgba) => `data:image/png;base64,${png(w, h, rgba).toString('base64')}`;
 export const width = (s, font = 'big') => textWidth(s, font);
 
