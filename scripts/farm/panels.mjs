@@ -132,7 +132,7 @@ export async function inventory() {
     c.p.rect(x + 6, y + 1, 32, 32, C.rose);
     c.p.rect(x + 7, y + 2, 30, 30, C.mauve);
     c.p.rect(x + 7, y + 2, 30, 1, C.plum);
-    c.text(INVENTORY[i][0], x + 22, y + 37, C.brown, { font: 'mini', align: 'center' });
+    c.text(INVENTORY[i][0], x + 22, y + 37, C.brown, { font: 'mid', align: 'center' });
   }
   s.add(s.img(c), deco);
   INVENTORY.forEach(([, id, note], i) => {
@@ -196,9 +196,11 @@ export async function quests(d) {
     if (!big && width(title, 'mini') > 106) throw new Error(`Quest title too long: ${title}`);
     c.text(title, 92, big ? 11 : 12, C.red, { font: big ? 'big' : 'mini' });
     c.p.rect(92, 21, 106, 1, C.tan);
-    wrapText(q.text, 106, 'mini').slice(0, 6).forEach((l, k) => c.text(l, 92, 26 + k * 8, C.ink, { font: 'mini' }));
-    c.text(r.language ?? '', 92, 71, C.brown, { font: 'mini' });
-    c.text(`${r.commits} COMMITS`, 92, 80, C.soft, { font: 'mini' });
+    const lines = wrapText(q.text, 106, 'mid');
+    if (lines.length > 5) throw new Error(`Quest text too long: ${q.text}`);
+    lines.forEach((l, k) => c.text(l, 92, 26 + k * 8, C.ink, { font: 'mid' }));
+    c.text(r.language ?? '', 92, 70, C.brown, { font: 'mid' });
+    c.text(`${r.commits} COMMITS`, 92, 79, C.soft, { font: 'mid' });
     // rank stamp
     c.p.circle(187, 76, 10, C.red);
     c.p.circle(187, 76, 8.4, C.paper);
