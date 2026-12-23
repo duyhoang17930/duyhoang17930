@@ -1,6 +1,6 @@
 import { Canvas, Glow, Svg, C, core, use, panel, inset, tab, width, wrapText } from './kit.mjs';
 import { event, grass, line as hello, look, season, snowy } from './season.mjs';
-import { centerpiece, falling, lay, repaint, snowcap, treeLights, trim, wavingFlag } from './festive.mjs';
+import { centerpiece, falling, lay, pixmap, repaint, snowcap, treeLights, trim, wavingFlag } from './festive.mjs';
 import { NAME, DIALOGUE, INVENTORY, QUESTS, BUTTONS } from './content.mjs';
 
 const { hex, rand } = core;
@@ -295,17 +295,35 @@ export async function field(d) {
 }
 
 // ------------------------------------------------------------------ contact buttons
+// Button icons the asset pack has no match for, 12 to 14 px, outlined in ink.
+const INSTA = ['#8a3ab9', '#b8338f', '#e1306c', '#f0603c', '#f7a03c'].map(hex);
+const GLYPHS = {
+  mail: [['wwwwwwwwwwwwww', 'swwwwwwwwwwwws', 'wswwwwwwwwwwsw', 'wwswwwwwwwwsww', 'wwwsswwwwsswww', 'wwwwwsrrswwwww', 'wwwwwwrrwwwwww', 'wwwwwwwwwwwwww', 'pppppppppppppp'],
+    { w: '#fff1cf', s: '#c9a27a', r: '#c8504f', p: '#dcb48c' }],
+  facebook: [['.lllllllllll.', 'bbbbbbbbbbbbb', 'bbbbbbbbwwwbb', 'bbbbbbbwwbbbb', 'bbbbbbbwwbbbb', 'bbbbbwwwwwwbb', 'bbbbbbbwwbbbb', 'bbbbbbbwwbbbb', 'bbbbbbbwwbbbb', 'bbbbbbbwwbbbb', 'bbbbbbbwwbbbb', '.bbbbbbwwbbb.'],
+    { l: '#6f9be8', b: '#3b6fd4', w: '#ffffff' }],
+  instagram: [['.xxxxxxxxxx.', 'xxxxxxxxxxxx', 'xxwwwwwwwwxx', 'xxwxxxxxwwxx', 'xxwxxwwxxwxx', 'xxwxwxxwxwxx', 'xxwxwxxwxwxx', 'xxwxxwwxxwxx', 'xxwxxxxxxwxx', 'xxwwwwwwwwxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.'],
+    { x: (i, j) => INSTA[Math.min(4, Math.floor((j + (11 - i)) / 5))], w: '#ffffff' }],
+};
 export async function buttons() {
-  await use(...BUTTONS.map((b) => b.icon));
+  await use(...BUTTONS.filter((b) => b.icon).map((b) => b.icon));
   for (const [i, b] of BUTTONS.entries()) {
     const w = 101, h = 28, s = new Svg(w, h, b.label, 6), c = new Canvas(w, h), p = c.p;
     p.rect(2, 0, w - 4, h, C.ink); p.rect(0, 2, w, h - 4, C.ink); p.rect(1, 1, w - 2, h - 2, C.ink);
     p.rect(2, 2, w - 4, h - 4, C.amber); p.rect(2, 2, w - 4, 1, C.cream); p.rect(2, h - 5, w - 4, 3, C.brown);
     trim(s, c, 3, 1, w - 6, { hang: null });
     c.text(b.label, 27 + (w - 32) / 2, 10, C.cream, { align: 'center', shadow: C.brown });
-    const k = s.sheet(b.icon, {}, { frames: [{ t: 0 }] });
     s.css.push('@keyframes hop{0%,20%,100%{transform:none}5%{transform:translateY(-3px)}10%{transform:none}15%{transform:translateY(-1px)}}.hop{animation:hop 4s ease-out infinite}');
-    s.add(s.img(c), `<g class="hop" style="animation-delay:${i * 0.4}s">${s.sprite(b.icon, 17 - k.dx - k.cw / 2, 13 - k.dy - k.ch / 2, { frames: [{ t: 0 }] })}</g>`);
+    let icon;
+    if (b.glyph) {
+      const [rows, colors] = GLYPHS[b.glyph], g = new Canvas(18, 16);
+      pixmap(g.p, rows, Math.round((18 - rows[0].length) / 2), Math.round((16 - rows.length) / 2), { o: '#2a2133', ...colors });
+      icon = s.img(g, 8, 5);
+    } else {
+      const k = s.sheet(b.icon, {}, { frames: [{ t: 0 }] });
+      icon = s.sprite(b.icon, 17 - k.dx - k.cw / 2, 13 - k.dy - k.ch / 2, { frames: [{ t: 0 }] });
+    }
+    s.add(s.img(c), `<g class="hop" style="animation-delay:${i * 0.4}s">${icon}</g>`);
     s.save(`btn-${b.file}`);
   }
 }

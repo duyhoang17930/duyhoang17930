@@ -41,9 +41,10 @@ export const QUESTS = [
   { repo: 'Named-Entity-Recognition', title: 'NER', building: 'buildings/temple', text: 'TEACH A MODEL TO SPOT THE NAMES HIDDEN IN A TEXT.' },
 ];
 
+// `icon` is a farmfx asset; `glyph` one of the pixel icons drawn in panels.mjs
 export const BUTTONS = [
   { file: 'portfolio', label: 'PORTFOLIO', icon: 'items/special/treasure-map' },
-  { file: 'email', label: 'EMAIL', icon: 'items/processed/paper' },
-  { file: 'facebook', label: 'FACEBOOK', icon: 'items/gems/sapphire' },
-  { file: 'instagram', label: 'INSTAGRAM', icon: 'items/gems/amethyst' },
+  { file: 'email', label: 'EMAIL', glyph: 'mail' },
+  { file: 'facebook', label: 'FACEBOOK', glyph: 'facebook' },
+  { file: 'instagram', label: 'INSTAGRAM', glyph: 'instagram' },
 ];

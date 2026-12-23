@@ -118,10 +118,10 @@ function flower(p, x, y, h, color) {
   p.circle(x, y - h, 4.6, C.ink); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) p.circle(x + dx, y - h + dy, 1.8, hex(color)); p.rect(x - 1, y - h - 1, 2, 2, hex(color === '#f5c93c' ? '#a5642c' : '#ffe27a'));
 }
 /** Rows of characters as pixels, top-left at (x, y), with a 1 px outline in colors.o around them. */
-function pixmap(p, rows, x, y, colors) {
+export function pixmap(p, rows, x, y, colors) {
   const at = (i, j) => rows[j]?.[i] && rows[j][i] !== '.';
   for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= rows[0].length; i++) {
-    if (at(i, j)) p.px(x + i, y + j, hex(colors[rows[j][i]]));
+    if (at(i, j)) { const k = colors[rows[j][i]]; p.px(x + i, y + j, typeof k === 'function' ? k(i, j) : hex(k)); }
     else if (colors.o && (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1))) p.px(x + i, y + j, hex(colors.o));
   }
 }
