@@ -76,10 +76,27 @@ export function litter(p, W, y0, y1) {
 
 // ------------------------------------------------------------------ props
 const box = (p, x, y, w, h, body, light, dark) => { p.rect(x - 1, y - 1, w + 2, h + 2, C.ink); p.rect(x, y, w, h, hex(body)); p.rect(x, y, w, 1, hex(light)); p.rect(x, y + h - 1, w, 1, hex(dark)); };
+/**
+ * A wrapped present seen from above at the scene's 3/4 angle, its front face w by h with the top-left at (x, y):
+ * a lit lid, a front, a shaded side, the ribbon running over the lid and round the side, and a bow with two
+ * hollow loops, a knot and two tails. body is [lit, base, shade], ribbon [base, shade].
+ */
 function gift(p, x, y, w, h, body, ribbon) {
-  box(p, x, y, w, h, body[0], body[1], body[2]);
-  p.rect(x + (w >> 1) - 1, y, 2, h, hex(ribbon)); p.rect(x, y + (h >> 1), w, 1, hex(ribbon));
-  p.rect(x + (w >> 1) - 4, y - 3, 3, 2, hex(ribbon)); p.rect(x + (w >> 1) + 1, y - 3, 3, 2, hex(ribbon));
+  const d = 4, W = w + d + 12, H = h + d + 8, ox = 6, oy = 6, m = Array.from({ length: H }, () => Array(W).fill('.'));
+  const put = (i, j, ch) => { if (m[j]?.[i] !== undefined) m[j][i] = ch; };
+  const cx = ox + (w >> 1) - 1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(ox + i, oy + d + j, i === 0 ? 'l' : j === h - 1 ? 's' : 'b');
+  for (let k = 1; k <= d; k++) {
+    for (let i = 0; i < w; i++) put(ox + i + k - 1, oy + d - k, 'l'); // lid
+    for (let j = 0; j < h; j++) put(ox + w - 1 + k, oy + d + j - k + 1, 's'); // side
+    put(cx + k - 1, oy + d - k, 'r'); put(cx + k, oy + d - k, 'r'); // ribbon over the lid
+    put(ox + w - 1 + k, oy + d + (h >> 1) - k + 1, 'q'); // and round the side
+  }
+  for (let j = 0; j < h; j++) { put(cx, oy + d + j, 'r'); put(cx + 1, oy + d + j, 'q'); }
+  // the bow, centred on the knot at the middle of the lid: two hollow loops, a knot and two tails
+  const BOW = ['.rr.....rr.', 'r..r...r..r', 'r..qr.rq..r', '.rrqkkkqrr.', '....rkq....', '...r...r...'];
+  BOW.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(cx - 4 + i, oy + d - 5 + j, ch); }));
+  pixmap(p, m.map((r) => r.join('')), x - ox, y - oy - d, { o: '#2a2133', l: body[0], b: body[1], s: body[2], r: ribbon[0], q: ribbon[1], k: ribbon[1] });
 }
 function star(p, cx, cy, r, color, tilt = 0) {
   const at = (i) => { const a = -Math.PI / 2 + tilt + (i * Math.PI) / 5, q = i % 2 ? r * 0.42 : r; return [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; };
@@ -161,9 +178,9 @@ export function centerpiece(c, FX, FY) {
   if (event === 'christmas') {
     p.ellipse(FX, FY, 21, 3, hex('#5b7389'), 0.4);
     pixmap(p, pine(), FX - 19, FY - 49, PINE);
-    gift(p, FX - 27, FY - 8, 11, 9, ['#c8504f', '#e88672', '#97303b'], '#ffe28a');
-    gift(p, FX + 14, FY - 10, 13, 11, ['#4a8fa8', '#8fd0d8', '#326a80'], '#fff1cf');
-    gift(p, FX - 13, FY - 4, 9, 7, ['#5f9a4c', '#9ccb5c', '#3f7a3c'], '#c8504f');
+    gift(p, FX - 27, FY - 8, 11, 8, ['#e88672', '#c8504f', '#97303b'], ['#ffe28a', '#d9a640']);
+    gift(p, FX + 13, FY - 10, 12, 10, ['#8fd0d8', '#4a8fa8', '#326a80'], ['#fff1cf', '#c9b7a0']);
+    gift(p, FX - 13, FY - 5, 9, 6, ['#9ccb5c', '#5f9a4c', '#3f7a3c'], ['#e8504f', '#a8343a']);
   }
   if (event === 'tet') {
     // square cakes, a watermelon and lucky envelopes on a red mat
