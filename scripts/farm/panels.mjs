@@ -73,7 +73,7 @@ export async function status(d) {
   const live = [`<svg x="13" y="23" width="82" height="82" viewBox="0 0 82 82">${s.actor([
     { id: 'player/idle', from: 0, to: 12, x: 0, y: 0, fps: 6 }, { id: 'player/celebration', from: 12, to: 18, x: 0, y: 0, fps: 12 }])}</svg>`.replace('viewBox="0 0 82 82"', 'viewBox="-20.5 -32 41 41"')];
   live.push(bar(s, c, 12, 122, 84, (d.total - floor) / (next - floor), C.gold, hex('#ffe68c'), 0.2));
-  c.text(`${fmt(next - d.total)} XP TO LV ${level + 1}`, 54, 136, C.soft, { font: 'mini', align: 'center' });
+  c.text(`${fmt(next - d.total)} XP TO LV ${level + 1}`, 54, 136, C.soft, { font: 'mid', align: 'center' });
 
   const X = 108;
   const rows = [['NAME', NAME], ['CLASS', 'SOFTWARE ENGINEER'], ['HOME', 'DA NANG, VIETNAM'], ['GUILD', 'DUT, INFORMATION TECH']];
@@ -84,10 +84,10 @@ export async function status(d) {
   });
   c.text('HP', X, 86, C.red);
   live.push(bar(s, c, X + 16, 85, 92, d.longest ? d.streak / d.longest : 0, C.red, hex('#f08a78'), 0.5));
-  c.text(`STREAK ${d.streak}/${d.longest}`, X + 113, 87, C.brown, { font: 'mini' });
+  c.text(`STREAK ${d.streak}/${d.longest}`, X + 113, 87, C.brown, { font: 'mid' });
   c.text('MP', X, 100, C.blue);
   live.push(bar(s, c, X + 16, 99, 92, d.active30 / 30, C.blue, C.sky, 0.8));
-  c.text(`ACTIVE ${d.active30}/30 DAYS`, X + 113, 101, C.brown, { font: 'mini' });
+  c.text(`ACTIVE ${d.active30}/30`, X + 113, 101, C.brown, { font: 'mid' });
 
   // skills: commits by each repo's main language
   c.p.rect(290, 24, 1, 88, C.tan);
@@ -95,22 +95,22 @@ export async function status(d) {
   const top = d.languages.slice(0, 5), max = top[0]?.[1] ?? 1;
   const tone = { JavaScript: '#e0b13c', TypeScript: '#4a86b8', Python: '#5f9a4c', 'C++': '#b85a86', 'Jupyter Notebook': '#de7b3c', HTML: '#c8504f' };
   top.forEach(([lang, n], i) => {
-    const y = 39 + i * 15;
-    c.text(lang === 'Jupyter Notebook' ? 'NOTEBOOK' : lang, 298, y, C.ink, { font: 'mini' });
-    c.text(`${n}`, 408, y, C.soft, { font: 'mini', align: 'right' });
-    c.p.rect(298, y + 7, 110, 4, C.ink);
-    c.p.rect(299, y + 8, 108, 2, C.plum);
+    const y = 38 + i * 15;
+    c.text(lang === 'Jupyter Notebook' ? 'NOTEBOOK' : lang, 298, y, C.ink, { font: 'mid' });
+    c.text(`${n}`, 408, y, C.soft, { font: 'mid', align: 'right' });
+    c.p.rect(298, y + 8, 110, 4, C.ink);
+    c.p.rect(299, y + 9, 108, 2, C.plum);
     const w = Math.max(2, Math.round((108 * n) / max)), k = new Canvas(w, 2), g = s.id('g');
     k.p.rect(0, 0, w, 2, hex(tone[lang] ?? '#805e85'));
     s.css.push(`@keyframes ${g}{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}.${g}{animation:${g} 1.2s steps(20) ${0.4 + i * 0.2}s backwards}`);
-    live.push(`<g class="${g}">${s.img(k, 299, y + 8)}</g>`);
+    live.push(`<g class="${g}">${s.img(k, 299, y + 9)}</g>`);
   });
 
   const chips = [['items/special/coin', d.total, 'CONTRIBS'], ['items/gems/ruby', d.prs, 'PULL REQS'], ['items/special/treasure-map', d.repoCount, 'REPOS'], ['items/consumables/luck-potion', d.year, 'LAST YEAR']];
   chips.forEach(([icon, n, label], i) => {
     const x = X + i * 76;
     inset(c.p, x, 119, 72, 25);
-    c.text(fmt(n), x + 21, 123, C.ink).text(label, x + 21, 134, C.brown, { font: 'mini' });
+    c.text(fmt(n), x + 21, 123, C.ink).text(label, x + 21, 134, C.brown, { font: 'mid' });
     live.push(`<g class="bob" style="animation-delay:-${i * 0.4}s">${s.sprite(icon, x + 11, 131, { fps: 6 })}</g>`);
   });
   s.css.push('@keyframes bob{50%{transform:translateY(-1px)}}.bob{animation:bob 1.6s step-end infinite}');
@@ -193,8 +193,8 @@ export async function quests(d) {
     const deco = trim(s, c, 9, 9, 76, { hang: [9, 85], gap: 19, edge: false }); trim(s, c, 3, 1, CW - 6, { hang: null });
     if (!event) { c.p.circle(20, 20, 4, C.cream); c.p.circle(26, 21, 5, C.cream); c.p.circle(33, 21, 3.5, C.cream); }
     const title = (q.title ?? q.repo).replaceAll('-', ' ').toUpperCase(), big = width(title) <= 106;
-    if (!big && width(title, 'mini') > 106) throw new Error(`Quest title too long: ${title}`);
-    c.text(title, 92, big ? 11 : 12, C.red, { font: big ? 'big' : 'mini' });
+    if (!big && width(title, 'mid') > 106) throw new Error(`Quest title too long: ${title}`);
+    c.text(title, 92, big ? 11 : 12, C.red, { font: big ? 'big' : 'mid' });
     c.p.rect(92, 21, 106, 1, C.tan);
     const lines = wrapText(q.text, 106, 'mid');
     if (lines.length > 5) throw new Error(`Quest text too long: ${q.text}`);
@@ -250,7 +250,7 @@ export async function field(d) {
   d.weeks.forEach((w, i) => {
     const m = Number(w.contributionDays[0].date.slice(5, 7));
     if (m !== month && i - lastLabel > 2 && i < n - 1) {
-      c.text(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][m - 1], GX + i * T, GY - 9, snowy ? C.ink : C.cream, { font: 'mini', ...(!snowy && { shadow: hex(season === 'autumn' ? '#4a3a22' : '#2f4a2c') }) });
+      c.text(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][m - 1], GX + i * T, GY - 9, snowy ? C.ink : C.cream, { font: 'mid', ...(!snowy && { shadow: hex(season === 'autumn' ? '#4a3a22' : '#2f4a2c') }) });
       lastLabel = i;
       month = m;
     }
@@ -258,8 +258,8 @@ export async function field(d) {
       const x = i * T, y = day.weekday * T, lv = LV[day.contributionLevel];
       if (day.contributionCount > best.contributionCount) best = { ...day, i };
       c.p.rect(GX + x, GY + y, T - 1, T - 1, hex(lv ? SOIL[1] : SOIL[0]));
-      c.p.rect(GX + x, GY + y + 2, T - 1, 1, hex(SOIL[2]), 1);
-      c.p.rect(GX + x, GY + y + 5, T - 1, 1, hex(SOIL[2]), 1);
+      // only tilled days get furrows, so the empty ground stays quiet and the crops stand out
+      if (lv) { c.p.rect(GX + x, GY + y + 2, T - 1, 1, hex(SOIL[2]), 1); c.p.rect(GX + x, GY + y + 5, T - 1, 1, hex(SOIL[2]), 1); }
       plant(crops.p, x, y, lv, Math.floor(rand(i, day.weekday, 3) * 4));
     }
   });
@@ -271,14 +271,14 @@ export async function field(d) {
   c.p.rect(6, FY + 3, W - 12, 1, hex('#7d5538'));
   for (let i = 0; i < 40; i++) c.p.rect(8 + rand(i, 8) * (W - 18), FY - 2 + Math.floor(rand(i, 9) * 4), 2, 1, hex('#8c6040'));
   const bx = GX + (best.i ?? 0) * T;
-  c.text('LESS', 14, 118, C.soft, { font: 'mini' });
+  c.text('LESS', 11, 118, C.soft, { font: 'mid' });
   for (let lv = 0; lv < 5; lv++) { c.p.rect(34 + lv * 10, 116, 8, 8, C.brown); c.p.rect(35 + lv * 10, 117, 6, 6, hex(SOIL[lv ? 1 : 0])); plant(c.p, 34.5 + lv * 10, 117, lv, 1); }
-  c.text('MORE', 86, 118, C.soft, { font: 'mini' });
+  c.text('MORE', 86, 118, C.soft, { font: 'mid' });
   c.text(`${fmt(d.year)} CONTRIBUTIONS IN THE LAST YEAR`, W - 14, 117, C.ink, { align: 'right' });
   s.add(s.img(c), deco, `<g class="${grow}">${s.img(crops, GX, GY)}</g>`);
   if (best.contributionCount) {
-    const label = `BEST HARVEST ${best.contributionCount}`, lw = width(label, 'mini') + 6, f = new Canvas(lw, 13), by = GY + best.weekday * T;
-    f.p.rect(0, 0, lw, 9, C.ink); f.p.rect(1, 1, lw - 2, 7, C.cream); f.text(label, 3, 2, C.red, { font: 'mini' });
+    const label = `BEST HARVEST ${best.contributionCount}`, lw = width(label, 'mid') + 6, f = new Canvas(lw, 13), by = GY + best.weekday * T;
+    f.p.rect(0, 0, lw, 10, C.ink); f.p.rect(1, 1, lw - 2, 8, C.cream); f.text(label, 3, 2, C.red, { font: 'mid' });
     const right = bx + lw > W - 12;
     const show = s.track([[0, 'opacity:0'], [1 + (WALK * (best.i + 1)) / n, 'opacity:1'], [LOOP - 1, 'opacity:0']], 'step-end');
     s.css.push('@keyframes blink{50%{opacity:.25}}.blink{animation:blink .8s step-end infinite}');
